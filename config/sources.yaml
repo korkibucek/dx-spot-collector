@@ -1,0 +1,64 @@
+# Public DX cluster defaults. Public cluster availability changes over time;
+# operators should edit this list for their region and reliability needs.
+default_username: ZB2TT
+sources:
+  - name: dxc-hamserve
+    host: dxc.hamserve.uk
+    port: 7300
+    enabled: true
+
+  - name: ai3i
+    host: dxcluster.ai3i.net
+    port: 7300
+    enabled: true
+
+  - name: hamqth
+    host: hamqth.com
+    port: 7300
+    enabled: true
+
+  - name: ea7jxh
+    host: dx.ea7jxh.eu
+    port: 7300
+    enabled: true
+
+  - name: jg1vgx-dxspider
+    host: 5925.jp
+    port: 7300
+    enabled: true
+
+  - name: jg1vgx-arcluster
+    host: 5925.jp
+    port: 7000
+    enabled: true
+
+  - name: dxmaps
+    host: dxmaps.com
+    port: 7300
+    enabled: true
+
+  - name: gb7baa
+    host: gb7baa.dxcluster.net
+    port: 7300
+    enabled: true
+
+  - name: k3lr
+    host: dx.k3lr.com
+    port: 7300
+    enabled: true
+
+  - name: nc7j
+    host: dxc.nc7j.com
+    port: 7373
+    enabled: true
+
+  - name: wr3d
+    host: wr3d.dxcluster.net
+    port: 7300
+    enabled: true
+
+  - name: oevsv
+    host: dxcluster.oevsv.at
+    port: 41112
+    enabled: true
+

@@ -1,0 +1,76 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-dxspots}
+      POSTGRES_USER: ${POSTGRES_USER:-dxspots}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dxspots}
+    volumes:
+      - spot-db-data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  collector:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    command: ["python", "-m", "spotcollector.collector_service"]
+    env_file:
+      - .env
+    environment:
+      DB_HOST: db
+      SOURCES_FILE: /app/config/sources.yaml
+    volumes:
+      - ./config:/app/config:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PUBLISH_INTERFACE:-0.0.0.0}:${COLLECTOR_HEALTH_PORT:-8081}:${COLLECTOR_HEALTH_PORT:-8081}"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python -c \"import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/health' % os.getenv('COLLECTOR_HEALTH_PORT','8081'), timeout=3)\"",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 6
+
+  search:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    command: ["python", "-m", "spotcollector.search_service"]
+    env_file:
+      - .env
+    environment:
+      DB_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PUBLISH_INTERFACE:-0.0.0.0}:${API_PORT:-8080}:${API_PORT:-8080}"
+      - "${PUBLISH_INTERFACE:-0.0.0.0}:${CLI_PORT:-5959}:${CLI_PORT:-5959}"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python -c \"import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/health' % os.getenv('API_PORT','8080'), timeout=3)\"",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  spot-db-data:
+
